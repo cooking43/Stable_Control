@@ -1,0 +1,7 @@
+# Byte-for-byte archival files. The audit hashes include original line endings.
+* -text
+*.npz binary
+*.npy binary
+*.whl binary
+*.png binary
+study/result/*.csv linguist-generated=true
