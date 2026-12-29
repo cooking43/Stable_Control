@@ -42,12 +42,15 @@ source .venv/bin/activate
 激活后在两种环境下运行相同命令。
 
 ```bash
-python -m pip install -r study/requirements.txt
+python -m pip install --no-cache-dir -r study/requirements.txt
+python -m pip check
 python -X utf8 study/smoke.py
 python -X utf8 study/src/published.py check
 ```
 
-第一项测试用合成运动和冻结权重运行两个域的单帧闭环，无须下载实测记录。第二项核对速度前馈 PID 公式及开源 pyadrc 0.6.1 的一阶自抗扰实现。[上游 wheel 与许可](research/robot_checks/)仅用于交叉核验。两项均不计入论文性能结果。
+`pip check` 应报告 `No broken requirements found.`。安装时关闭缓存，避免依赖系统缓存目录的写入权限。
+
+`smoke.py` 用合成运动和冻结权重运行两个域的单帧闭环，无须下载实测记录。`published.py check` 核对速度前馈 PID 公式及开源 pyadrc 0.6.1 的一阶自抗扰实现。[上游 wheel 与许可](research/robot_checks/)仅用于交叉核验。两项均不计入论文性能结果。
 
 ## 3. 用公开数据复现核心结果
 
@@ -70,6 +73,8 @@ python -X utf8 study/replay.py --workers 2
 | H · 水池船模 | 6.771 → 6.609 | 3.165 → 2.919 | 7.75% | 18/21 |
 
 [原始评分](study/result/confirm.csv) · [逐记录比较](study/result/confirm_pairs.csv) · [分组汇总](study/result/confirm_summary.csv)。查看主比较时筛选 `scale=1.0`，其余倍率用于平滑权重敏感性分析。
+
+复跑结束应显示 `G | joint improvements: 6/6` 和 `H | joint improvements: 18/21`。输出中百分比按新方法相对 MIMO 的变化量计算，负值代表指标下降。脚本同时检查每个种子的位置、加速度和倾角差值，任意绝对差达到 `1e-4`（以表中单位及度为准）时报告失败，并保留本次输出供复查。这个容差仅用于跨环境核对，性能比较的位置 RMS 容差为零。
 
 **已知边界**　27 条记录的加速度均下降。H09、H18、H21 位置 RMS 增加，两组倾角 RMS 分别增加 4.22% 和 5.30%。[逐杆时延交替偏差 ±10 ms](study/data/micro_mismatch.md) 会明显放大位置误差。[1 ms 复核](study/data/refine.md)发现原采样网格的速度约束不能保证连续时刻不超限。[额外收紧试验](study/src/continuous.py)把两法命令限速都降到 0.899 m/s。该试验与上表分开报告。
 
